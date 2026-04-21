@@ -1,0 +1,91 @@
+#include <iostream>
+using namespace std;
+
+
+void calcSeries(double r[], int size, double &total);
+void calcParallel(double r[], int size, double &total);
+void calcVoltageDrops(double r[], int size, double voltage, double drops[]);
+void calcCurrents(double r[], int size, double voltage, double currents[]);
+
+int main() {
+    int n;
+    double voltage;
+
+    cout << "Enter number of resistors: ";
+    cin >> n;
+
+    double* resistors = new double[n];
+
+    cout << "Enter resistance values (ohms):\n";
+    for (int i = 0; i < n; i++) {
+        cin >> resistors[i];
+    }
+
+    cout << "Enter total voltage (V): ";
+    cin >> voltage;
+
+    double seriesTotal, parallelTotal;
+    double* drops = new double[n];
+    double* currents = new double[n];
+
+    // Call functions
+    calcSeries(resistors, n, seriesTotal);
+    calcParallel(resistors, n, parallelTotal);
+    calcVoltageDrops(resistors, n, voltage, drops);
+    calcCurrents(resistors, n, voltage, currents);
+
+    // Output in main
+    cout << "\nTotal Resistance (Series): " << seriesTotal << " ohms\n";
+
+    cout << "\nVoltage drop across each resistor:\n";
+    for (int i = 0; i < n; i++) {
+        cout << "Resistor " << i + 1 << ": " << drops[i] << " V\n";
+    }
+
+    cout << "\nTotal Resistance (Parallel): " << parallelTotal << " ohms\n";
+
+    cout << "\nCurrent through each resistor:\n";
+    for (int i = 0; i < n; i++) {
+        cout << "Resistor " << i + 1 << ": " << currents[i] << " A\n";
+    }
+
+    delete[] resistors;
+    delete[] drops;
+    delete[] currents;
+
+    return 0;
+}
+
+// --- Function Definitions ---
+
+void calcSeries(double r[], int size, double &total) {
+    total = 0;
+    for (int i = 0; i < size; i++) {
+        total += r[i];
+    }
+}
+
+void calcParallel(double r[], int size, double &total) {
+    double sum = 0;
+    for (int i = 0; i < size; i++) {
+        sum += 1.0 / r[i];
+    }
+    total = 1.0 / sum;
+}
+
+void calcVoltageDrops(double r[], int size, double voltage, double drops[]) {
+    double total = 0;
+    for (int i = 0; i < size; i++) {
+        total += r[i];
+    }
+
+    for (int i = 0; i < size; i++) {
+        drops[i] = (r[i] / total) * voltage;
+    }
+}
+
+void calcCurrents(double r[], int size, double voltage, double currents[]) {
+    for (int i = 0; i < size; i++) {
+        currents[i] = voltage / r[i];
+    }
+}
